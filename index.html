@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- page width without the scrollbar, so the right margin is exactly 20px like the left -->
+    <script>(function(){var r=document.documentElement;function s(){r.style.setProperty("--vw",r.clientWidth+"px")}s();addEventListener("resize",s);if(window.ResizeObserver)new ResizeObserver(s).observe(r)})();</script>
+    <title>Mia Lauer</title>
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      // Intro: plays once per visit (per browser tab). Hides the page until it starts.
+      (function () {
+        var root = document.documentElement;
+        // Landing texts start hidden and fade in from the top (script.js)
+        root.classList.add("landing-enter");
+        setTimeout(function () {
+          if (!window.__landingStarted) root.classList.remove("landing-enter");
+        }, 8000);
+        var seen = false;
+        try { seen = sessionStorage.getItem("introSeen") === "1"; } catch (e) {}
+        if (seen) return;
+        root.classList.add("intro-running", "intro-hide-page");
+        // Safety net: if intro.js doesn't run, show the page anyway.
+        setTimeout(function () {
+          if (!window.__introStarted) root.classList.remove("intro-running", "intro-hide-page");
+        }, 2500);
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- Intro: letters are traced from the bottom left of the m, then the logo moves into the header (intro.js) -->
+    <div class="intro" aria-hidden="true">
+      <div class="intro-logo">
+        <svg viewBox="79 -522 1542 715">
+          <defs>
+            <mask id="intro-mask" maskUnits="userSpaceOnUse" x="0" y="-700" width="1800" height="1100">
+              <g class="intro-strokes" fill="none" stroke="#fff" stroke-width="164" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M129 60 L129 -440 C135 -480 230 -482 310 -482 C400 -482 433 -430 433 -330 L433 60" />
+                <path d="M440 -420 C462 -468 530 -482 610 -482 C700 -482 737 -430 737 -330 L737 60" />
+                <path d="M935 -446 L1050 -446" />
+                <path d="M992 -330 L992 240" />
+                <path d="M1240 -395 C1250 -450 1320 -483 1405 -483 C1510 -483 1555 -440 1555 -360 L1555 -110 C1555 -60 1565 -20 1571 40" />
+                <path d="M1490 -272 L1400 -262 C1300 -252 1216 -230 1216 -140 C1216 -70 1280 -27 1350 -27 C1440 -27 1500 -80 1530 -120" />
+              </g>
+            </mask>
+          </defs>
+          <g fill="currentColor" mask="url(#intro-mask)">
+          <path d="M79 0H180V-289C180 -388 227 -437 293 -437C352 -437 383 -395 383 -320V0H484V-289C484 -389 531 -437 599 -437C658 -437 687 -398 687 -325V0H787V-342C787 -465 711 -522 613 -522C544 -522 485 -486 457 -435C430 -494 381 -522 318 -522C258 -522 203 -493 177 -444V-507H79Z" />
+          <path d="M1020 -313H965L941 -118V193H1043V-118ZM1051 -507H934V-386H1051Z" />
+          <path d="M1343 14C1435 14 1488 -34 1510 -68C1512 -46 1517 -16 1521 0H1621C1612 -34 1605 -80 1605 -122V-364C1605 -461 1544 -522 1405 -522C1270 -522 1199 -451 1184 -384H1296C1305 -416 1342 -445 1405 -445C1468 -445 1506 -415 1506 -369C1506 -323 1481 -308 1400 -298L1367 -294C1276 -282 1163 -258 1163 -137C1163 -31 1254 14 1343 14ZM1366 -67C1312 -67 1270 -92 1270 -142C1270 -200 1317 -213 1392 -225C1462 -236 1489 -247 1506 -270V-212C1506 -129 1450 -67 1366 -67Z" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <header class="site-header is-hidden" aria-hidden="true">
+      <a class="logo" href="index.html" aria-label="Mia Lauer – Start">
+        <svg class="logo-mark" viewBox="79 -522 1542 715" aria-hidden="true">
+          <path d="M79 0H180V-289C180 -388 227 -437 293 -437C352 -437 383 -395 383 -320V0H484V-289C484 -389 531 -437 599 -437C658 -437 687 -398 687 -325V0H787V-342C787 -465 711 -522 613 -522C544 -522 485 -486 457 -435C430 -494 381 -522 318 -522C258 -522 203 -493 177 -444V-507H79Z" />
+          <path d="M1020 -313H965L941 -118V193H1043V-118ZM1051 -507H934V-386H1051Z" />
+          <path d="M1343 14C1435 14 1488 -34 1510 -68C1512 -46 1517 -16 1521 0H1621C1612 -34 1605 -80 1605 -122V-364C1605 -461 1544 -522 1405 -522C1270 -522 1199 -451 1184 -384H1296C1305 -416 1342 -445 1405 -445C1468 -445 1506 -415 1506 -369C1506 -323 1481 -308 1400 -298L1367 -294C1276 -282 1163 -258 1163 -137C1163 -31 1254 14 1343 14ZM1366 -67C1312 -67 1270 -92 1270 -142C1270 -200 1317 -213 1392 -225C1462 -236 1489 -247 1506 -270V-212C1506 -129 1450 -67 1366 -67Z" />
+        </svg>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a class="nav-current" href="#work" aria-current="page">[work]</a>
+        <a href="about.html">[about me]</a>
+        <a class="nav-contact" href="contact.html">[contact]</a>
+        <a class="nav-contact" href="archive.html">[archive]</a>
+      </nav>
+    </header>
+
+    <div class="snap-start" aria-hidden="true"></div>
+    <header class="hero" id="landing">
+      <div class="hero-text">
+        <h1 class="hero-title">Mia Lauer</h1>
+        <p class="hero-intro">
+          Communication design student shaping editorial and exhibition projects — from research to final form.
+        </p>
+      </div>
+      <div class="media hero-portrait">
+        <img src="assets/portrait-1600.webp" srcset="assets/portrait-800.webp 800w, assets/portrait-1600.webp 1600w, assets/portrait-2400.webp 2400w, assets/portrait-3758.webp 3758w" sizes="100vw" decoding="async" alt="Mia Lauer standing in a blue shirt and black trousers" />
+      </div>
+    </header>
+
+    <div id="work">
+    <section class="touch" aria-labelledby="touch-title">
+      <h2 class="touch-title" id="touch-title">Let’s get in touch!</h2>
+      <dl class="touch-list">
+        <dt>[e-mail]</dt>
+        <dd><a href="mailto:mia.lauer@hfg-gmuend.de">mia.lauer@hfg-gmuend.de</a></dd>
+        <dt>[instagram]</dt>
+        <dd><a href="https://www.instagram.com/zwischen.raum_/">zwischen.raum_</a></dd>
+        <dt>[number]</dt>
+        <dd><a href="tel:+4915204735511">+49 (0) 15204735511</a></dd>
+      </dl>
+    </section>
+    </div>
+
+    <script src="projects.js"></script>
+    <script src="script.js"></script>
+    <script src="intro.js"></script>
+    <script src="scroll.js"></script>
+  </body>
+</html>
