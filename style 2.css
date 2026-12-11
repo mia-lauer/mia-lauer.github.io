@@ -1,0 +1,886 @@
+@font-face {
+  font-family: "ABC Oracle";
+  src: url("assets/fonts/ABCOracleEdu-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Oracle";
+  src: url("assets/fonts/ABCOracleEdu-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Oracle";
+  src: url("assets/fonts/ABCOracleEdu-RegularItalic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Oracle";
+  src: url("assets/fonts/ABCOracleEdu-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC Oracle";
+  src: url("assets/fonts/ABCOracleEdu-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --color-orange: #f87944;
+  --color-ink: #1b0708;
+  --color-cream: #ebead2;
+  --color-brown: #8d4e3a;
+  --color-blue: #bed1e8;
+  --color-yellow: #fceaa3;
+  --color-placeholder: #c4c4c4;
+  /* Project colors (Figma, Dec 2026) */
+  --color-project-1: #d3c751; /* 01 Morena */
+  --color-project-2: #ff7bb5; /* Große Bühne, schwere Frage (now 03) */
+  --color-project-3: #bed1e8; /* International Food (now 02) */
+  --color-project-4: #5cb964; /* 04 Gefunden, Gebraucht, Unterwegs */
+  --font-oracle: "ABC Oracle", sans-serif;
+  --canvas-width: 1920px;
+  --bar-height: 76px;
+  --bar-height-compact: 32px;
+  --card-height: 100vh;
+  --card-height: 100dvh;
+  /* Current bar height while stacking (set by script.js: 76px → 32px) */
+  /* Bars are always the slim 32px version (as from card 04 on) */
+  --bar-step: var(--bar-height-compact);
+  /* 1 Figma pixel (design frame is 1920px wide) */
+  --u: calc(var(--vw, 100vw) / 1920);
+  /* Page margin: always exactly 20px left and right, on every screen size.
+     --k scales Figma px so that x = 20 lands on 20px and x = 1900 lands on
+     (screen width − 20px):  position = 20px + (x − 20) × --k */
+  --margin: 20px;
+  /* Landing page: distance to the bottom edge, exactly as in Figma
+     (photo and intro text both end at y = 1030 → 50px) */
+  --hero-photo-bottom: 50px;
+  --hero-text-bottom: 50px;
+  --k: calc((var(--vw, 100vw) - 2 * var(--margin)) / 1880);
+  /* Space around the content on every project card (20px in Figma) */
+  --card-gap: var(--margin);
+  /* Height of number + title + photo area on EVERY card.
+     = screen minus 3 slim bars, the smallest space any card gets (card 04),
+     so all cards look the same size while scrolling. */
+  --content-height: calc(100vh - 3 * var(--bar-height-compact));
+  --content-height: calc(100dvh - 3 * var(--bar-height-compact));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-orange);
+  color: var(--color-ink);
+  font-family: var(--font-oracle);
+  font-weight: 400;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.canvas {
+  width: var(--canvas-width);
+  transform-origin: top left;
+}
+
+.about,
+.contact {
+  position: relative;
+  width: var(--canvas-width);
+  height: 1080px;
+  background: var(--color-orange);
+}
+
+.splash,
+.hero,
+.touch {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--color-orange);
+}
+
+.site-header {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: opacity 0.25s ease;
+}
+
+.site-header.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.site-header .logo,
+.site-header .nav {
+  position: static;
+}
+
+.splash {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-mark {
+  margin: 0;
+  font-size: clamp(72px, 14.65vw, 281.199px);
+  letter-spacing: 0.02em;
+  line-height: normal;
+  text-align: center;
+}
+
+.logo {
+  position: absolute;
+  left: 20px;
+  top: 20px;
+  height: 31px;
+  font-size: clamp(22px, 1.82vw, 35px);
+  line-height: 31px;
+  letter-spacing: 0.7px;
+}
+
+.nav {
+  position: absolute;
+  top: 20px;
+  display: flex;
+  gap: clamp(12px, 2.08vw, 40px); /* 40px in Figma */
+  align-items: center;
+  font-size: clamp(14px, 1.51vw, 29px);
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.hero .nav {
+  left: 1349px;
+}
+
+.about .nav,
+.contact .nav {
+  left: 1375px;
+}
+
+/* Navigation: a section turns italic only while the mouse is over it
+   (or it has keyboard focus) – no permanent italic for the current page */
+.nav a:hover,
+.nav a:focus-visible,
+.case-nav a:hover,
+.case-nav a:focus-visible {
+  font-style: italic;
+}
+
+/* Name + intro text sit together at the bottom left. Their distance to the
+   bottom edge is the same as in Figma on every screen size
+   (Figma 1920 × 1080: text ends at y = 1030 → 50px above the bottom). */
+.hero-text {
+  position: absolute;
+  left: var(--margin);
+  bottom: var(--hero-text-bottom);
+  width: 48.96%;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(48px, 10.16vw, 195px);
+  font-weight: 400;
+  line-height: 0.96;
+}
+
+.hero-intro {
+  /* 45.94% of the page width (Figma), relative to the 48.96% text block.
+     Figma: 49px below the name, starts at x = 35 (15px in, under the M stem) */
+  width: 93.83%;
+  margin: clamp(12px, 2.55vw, 49px) 0 0 calc(15 * var(--u));
+  font-size: clamp(16px, 1.51vw, 29px);
+  line-height: normal;
+}
+
+.media {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.media img {
+  position: absolute;
+  max-width: none;
+}
+
+.hero-portrait {
+  /* Figma: x = 1144 (46px from the right edge), 730 × 816.
+     Always the Figma proportions (730 × 816 in the 1920 × 1080 frame), so the
+     photo never gets distorted. It scales with the window but never gets
+     taller than the screen allows (whichever side is tighter decides). */
+  --hu: min(calc(var(--vw, 100vw) / 1920), calc(100vh / 1080));
+  --hu: min(calc(var(--vw, 100vw) / 1920), calc(100dvh / 1080));
+  left: auto;
+  right: calc(46 * var(--u));
+  /* Anchored to the bottom: same gap to the bottom edge as in Figma on every
+     screen size (Figma 1920 × 1080: photo ends at y = 1030 → 50px) */
+  top: auto;
+  bottom: var(--hero-photo-bottom);
+  width: calc(730 * var(--hu));
+  height: calc(816 * var(--hu));
+}
+
+.hero-portrait img {
+  width: 148%;
+  height: 116.69%;
+  left: -24.27%;
+  top: -16.43%;
+}
+
+.touch {
+  position: relative;
+  z-index: 20;
+}
+
+/* The hero stays in place and the first project card is pulled up over it.
+   --hero-top is set in script.js (0, or negative if the hero is taller than
+   the screen, so its bottom is always reachable). */
+.hero {
+  position: sticky;
+  top: var(--hero-top, 0px);
+  z-index: 0;
+}
+
+.project {
+  /* Every card has the same height. It sticks directly below the bars
+     of the cards above it, so the bars never cover its content. */
+  position: sticky;
+  top: calc(var(--index) * var(--bar-step));
+  z-index: 1;
+  width: 100%;
+  height: var(--card-height);
+  overflow: hidden;
+}
+
+/* Number, title and photo live in this area. It has the same height on every
+   card (--content-height), so the cards look identical while stacking. */
+.project-body {
+  position: relative;
+  height: var(--content-height);
+}
+
+.project-sentinel {
+  height: 1px;
+  margin-bottom: -1px;
+  pointer-events: none;
+}
+
+.project-bar {
+  position: sticky;
+  top: calc(var(--index) * var(--bar-step));
+  /* No fade: the bar sits directly behind the top edge of the next card
+     and slides up out from under it while scrolling (DOM order:
+     card i → bar i → card i+1, all on the same layer). */
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: var(--bar-step);
+  margin-bottom: calc(var(--bar-step) * -1);
+  background: var(--project-color);
+  color: var(--color-ink);
+}
+
+.project-bar-label {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.project-bar-index,
+.project-bar-title,
+.project-bar-category {
+  position: absolute;
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-oracle);
+  font-size: clamp(11px, 0.75vw, 15px);
+  font-weight: 400;
+  font-style: normal;
+  line-height: normal;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.project-bar-index {
+  left: var(--margin);
+  top: 50%;
+  font-weight: 500;
+  transform: translateY(-50%);
+}
+
+.project-bar-title {
+  left: calc(var(--margin) + 107 * var(--k));
+  top: 50%;
+  width: calc(387 * var(--k));
+  transform: translateY(-50%);
+}
+
+.project-bar-category {
+  /* Always flush right, on the same line as number and title */
+  right: var(--margin);
+  top: 50%;
+  width: auto;
+  text-align: right;
+  transform: translateY(-50%);
+}
+
+
+@media (min-width: 801px) {
+  /* Content block (same size on every card) sits in the vertical center of
+     the visible part of the card (screen minus the bars above it). */
+  .project-body {
+    margin-top: max(0px, calc((100vh - var(--index) * var(--bar-step) - var(--content-height)) / 2));
+    margin-top: max(0px, calc((100dvh - var(--index) * var(--bar-step) - var(--content-height)) / 2));
+  }
+
+  /* Number starts exactly at the top edge of the photo
+     (-0.11em removes the empty space above the glyphs in this font) */
+  .project-index {
+    position: absolute;
+    left: var(--card-gap);
+    top: var(--card-gap);
+    margin: -0.11em 0 0;
+    font-size: clamp(48px, 5.05vw, 97px);
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .project-title {
+    position: absolute;
+    left: var(--card-gap);
+    top: calc(157 * var(--k));
+    width: var(--title-w);
+    margin: 0;
+    font-size: clamp(16px, 1.56vw, 30px);
+    font-weight: 700;
+    line-height: 1.47;
+  }
+
+  /* Photo: same size on every card, centered vertically (via .project-body).
+     Figma: x = 467 to the right page margin (20px) on all four cards. */
+  .project .media {
+    left: calc(var(--margin) + 447 * var(--k));
+    right: var(--margin);
+    top: var(--card-gap);
+    bottom: var(--card-gap);
+    width: auto;
+  }
+}
+
+.project-title span {
+  display: block;
+  font-weight: 300;
+}
+
+.project .media {
+  border-radius: var(--media-radius, 0);
+}
+
+.project .media img {
+  position: static;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project .media.is-placeholder {
+  background: var(--color-placeholder);
+}
+
+/* "Let's get in touch" (Figma 341:576, 1920 × 1080). Sizes scale with --k
+   (20px margin stays fixed); vertical positions are measured from the
+   bottom edge, so the block keeps its Figma distance to the bottom. */
+.touch-title {
+  position: absolute;
+  left: var(--margin);
+  top: calc(100% - var(--foot) - 396 * var(--k)); /* Figma y 684, above the footer */
+  width: calc(850 * var(--k));
+  margin: 0;
+  font-size: calc(175 * var(--k));
+  font-weight: 400;
+  line-height: calc(177 * var(--k));
+}
+
+.touch-list {
+  position: absolute;
+  left: calc(var(--margin) + 792 * var(--k)); /* Figma x 812 */
+  top: calc(100% - var(--foot) - 241 * var(--k)); /* Figma y 839, above the footer */
+  display: grid;
+  grid-template-columns: calc(316 * var(--k)) auto; /* values at Figma x 1128 */
+  grid-auto-rows: calc(44 * var(--k));
+  row-gap: calc(20 * var(--k));
+  align-items: center;
+  margin: 0;
+  font-size: calc(36 * var(--k));
+  line-height: normal;
+  white-space: nowrap;
+}
+
+.touch-list dt {
+  letter-spacing: -0.02em;
+}
+
+.touch-list dd {
+  margin: 0;
+}
+
+/* About (Figma 341:552) */
+.about-title {
+  position: absolute;
+  left: 20px;
+  top: calc(100% - (387 + var(--bottom-gap, 50)) * 1px); /* Figma y 643, measured from the bottom */
+  width: 911px;
+  margin: 0;
+  font-size: 175px;
+  font-weight: 400;
+  line-height: 123px; /* Figma text box height → letters sit where they do in Figma */
+  white-space: nowrap;
+}
+
+.about-copy {
+  position: absolute;
+  left: 33px;
+  bottom: calc(var(--bottom-gap, 50) * 1px); /* text ends 50px above the bottom */
+  width: 971px;
+  font-size: 30px;
+  font-weight: 300;
+  line-height: normal;
+}
+
+.about-copy p {
+  margin: 0;
+}
+
+.about-photo {
+  right: 55px; /* Figma x 1271 + 594 = 1865 → 55px from the right edge */
+  top: calc(100% - (833 + var(--bottom-gap, 50)) * 1px); /* photo ends 50px above the bottom */
+  width: 594px;
+  height: 833px;
+  border-radius: 10px;
+  background: var(--color-placeholder); /* until the photo is exported */
+}
+
+.about-photo img {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.contact-row {
+  display: contents;
+}
+
+/* Contact (Figma 341:561): every label and value sits at its Figma x / y */
+.contact-label,
+.contact-value {
+  position: absolute;
+  left: calc(var(--x) * 1px);
+  /* measured from the bottom: the lowest row (Figma y 1052) ends 50px above
+     the bottom edge, like the text and photo on the about page */
+  top: calc(100% - (1052 - var(--y) + var(--bottom-gap, 50)) * 1px);
+  height: calc(var(--h) * 1px);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.contact-label {
+  font-size: calc(var(--fs) * 1px);
+  font-weight: 400;
+  line-height: calc(var(--h) * 1px); /* Figma text box height */
+}
+
+.contact-value {
+  display: flex;
+  align-items: flex-end; /* value sits at the bottom of its Figma box */
+  font-size: 36px;
+  font-weight: 400;
+  line-height: normal;
+}
+
+@media (max-width: 800px) {
+  .hero,
+  .touch {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 88px 20px 32px;
+  }
+
+  .hero-text,
+  .hero-title,
+  .hero-intro,
+  .touch-title,
+  .touch-list,
+  .project-index,
+  .project-title,
+  .media {
+    position: relative;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    width: auto;
+    height: auto;
+  }
+
+  .hero-title {
+    font-size: 56px;
+  }
+
+  .hero-intro {
+    width: 100%;
+    margin-top: 16px;
+    margin-left: 0;
+    font-size: 18px;
+  }
+
+  .hero-portrait {
+    right: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 730 / 816; /* same proportions as in Figma, no distortion */
+    margin-top: 28px;
+  }
+
+  .touch-title {
+    font-size: 52px;
+  }
+
+  .touch-list {
+    margin-top: 28px;
+    font-size: 18px;
+  }
+
+  .project-body {
+    display: flex;
+    flex-direction: column;
+    padding: 20px var(--margin);
+  }
+
+  .project-index {
+    height: auto;
+    font-size: 48px;
+  }
+
+  .project-title {
+    margin-top: 8px;
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+  .project-body .media {
+    flex: 1;
+    position: relative;
+    left: auto;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    min-height: 180px;
+    margin-top: 16px;
+  }
+}
+
+/* ───────── Logo (header) ───────── */
+
+.site-header .logo {
+  --logo-size: clamp(31px, 2.6vw, 50px); /* Figma: 50px (Dec 2026, was 35) */
+  height: auto;
+  line-height: 0;
+}
+
+/* Same shape as the intro logo, so the intro can land exactly on it */
+.logo-mark {
+  display: block;
+  width: calc(1.542 * var(--logo-size));
+  height: calc(0.715 * var(--logo-size));
+  fill: currentColor;
+  overflow: visible;
+}
+
+/* ───────── Intro ───────── */
+
+.intro {
+  display: none;
+}
+
+html.intro-running,
+html.intro-running body {
+  overflow: hidden;
+  background: #fff; /* the intro fades in from white */
+}
+
+html.intro-running .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--color-orange);
+  color: var(--color-ink);
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* While the letters are drawn, the page underneath stays hidden */
+html.intro-hide-page .site-header,
+html.intro-hide-page .hero,
+html.intro-hide-page #work {
+  visibility: hidden;
+}
+
+/* The header logo appears only when the intro logo has landed on it */
+html.intro-running .site-header .logo {
+  visibility: hidden;
+}
+
+.intro-logo {
+  /* Same size and position as the Figma intro frame */
+  --intro-size: clamp(72px, 14.65vw, 281px);
+  position: absolute;
+  left: calc(50% - 0.771 * var(--intro-size));
+  top: calc(50% - 0.184 * var(--intro-size));
+  width: calc(1.542 * var(--intro-size));
+  height: calc(0.715 * var(--intro-size));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.intro-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Landing texts are hidden until they fade in (landingEnter() in script.js) */
+html.landing-enter .site-header .logo,
+html.landing-enter .site-header .nav,
+html.landing-enter .hero-title,
+html.landing-enter .hero-intro {
+  opacity: 0;
+}
+
+/* "Let's get in touch" texts wait hidden until the section is scrolled into view */
+.touch.is-waiting .touch-title,
+.touch.is-waiting .touch-list dt,
+.touch.is-waiting .touch-list dd {
+  opacity: 0;
+}
+
+
+
+/* Project content waits hidden until the card comes into view (scroll.js) */
+.project.is-waiting .project-index,
+.project.is-waiting .project-title,
+.project.is-waiting .media {
+  opacity: 0;
+}
+
+/* Project photo that links to its detail page */
+.project a.media {
+  display: block;
+  cursor: pointer;
+}
+
+/* Phones: the same 20px page margin for the bars */
+@media (max-width: 800px) {
+  .project-bar-title {
+    left: calc(var(--margin) + 44px);
+    width: calc(var(--vw, 100vw) - 2 * var(--margin) - 44px - 9em);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* About / Contact: the 1920px Figma canvas is scaled as a whole (fitCanvas in
+   script.js), so sizes inside it are fixed Figma px; nav ends at the 20px margin */
+.about .logo,
+.contact .logo {
+  --logo-size: 50px; /* Figma: 50px (Dec 2026, was 35) – same SVG logo as the start page */
+  height: auto;
+  line-height: 0;
+}
+
+.about .nav,
+.contact .nav {
+  left: auto;
+  right: 20px;
+  gap: 40px;
+  font-size: 29px;
+}
+
+/* ── Cursor: orange dot (Dec 2026) ──
+   On orange surfaces (landing, about, contact, intro) the dot is dark,
+   otherwise it would disappear. Links keep the dot too (no hand). */
+:root {
+  --cursor-orange: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23f87944'/%3E%3C/svg%3E") 10 10, auto;
+  --cursor-ink: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%231b0708'/%3E%3C/svg%3E") 10 10, auto;
+  --cursor: var(--cursor-orange);
+}
+
+body:not(.project-page),
+html.intro-running .intro {
+  --cursor: var(--cursor-ink);
+}
+
+.project,
+body.project-page {
+  --cursor: var(--cursor-orange);
+}
+
+*,
+*::before,
+*::after {
+  cursor: var(--cursor) !important;
+}
+
+@media (hover: none) {
+  * { cursor: auto !important; }
+}
+
+/* Phones: "Let's get in touch" stacked, readable sizes */
+@media (max-width: 800px) {
+  .touch-title {
+    line-height: 1.01;
+  }
+
+  .touch-list {
+    grid-template-columns: max-content auto;
+    grid-auto-rows: auto;
+    column-gap: 16px;
+    row-gap: 8px;
+    white-space: normal;
+  }
+}
+
+/* Phones: the about photo keeps its place on the scaled canvas */
+@media (max-width: 800px) {
+  .about .about-photo {
+    position: absolute;
+    top: calc(100% - (833 + var(--bottom-gap, 50)) * 1px);
+    width: 594px;
+    height: 833px;
+  }
+}
+
+/* ── Footer (same on every page): © left, links right ── */
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(50 * var(--k));
+  margin: 0;
+  font-size: calc(24 * var(--k));
+  font-weight: 300;
+  line-height: calc(36 * var(--k));
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer nav {
+  display: flex;
+  gap: calc(50 * var(--k));
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* orange pages: italic on hover (like the navigation) */
+.site-footer a:hover,
+.site-footer a:focus-visible {
+  font-style: italic;
+}
+
+/* height of the footer incl. its 25px gap to the bottom edge */
+:root {
+  --foot: 0px; /* start page has no footer (Dec 2026) */
+}
+
+/* Start page: at the bottom of "Let's get in touch" */
+.site-footer--touch {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: 25px;
+}
+
+/* About / Contact never scroll: pinned to the bottom of the window */
+.site-footer--fixed {
+  position: fixed;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: 25px;
+  z-index: 5;
+}
+
+@media (max-width: 800px) {
+  .site-footer {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  .site-footer nav {
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+
+  .site-footer--touch {
+    position: static;
+    margin-top: 32px;
+  }
+
+  .site-footer--fixed {
+    position: static;
+    padding: 24px var(--margin) 25px;
+  }
+}

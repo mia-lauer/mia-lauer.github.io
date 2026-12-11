@@ -1,0 +1,692 @@
+/* Project detail pages (project-01.html …)
+   Desktop: exact Figma layout. Every value is in Figma pixels (1920px frame),
+   scaled with --k so the page margin is always exactly 20px.
+   Phones: the same content simply stacked. */
+
+body.project-page,
+html:has(body.project-page) {
+  background: #f5f5f5;
+}
+
+.case {
+  position: relative;
+  width: 100%;
+  /* page ends 25 Figma px below the footer */
+  height: calc((var(--case-height) - 25) * var(--k) + 25px); /* always 25px under the footer */
+  overflow: hidden;
+  color: var(--color-ink);
+}
+
+/* positioned elements: --x / --y / --w / --h in Figma px */
+.case-media,
+.case-title,
+.case-text,
+.case-facts,
+.case-link {
+  position: absolute;
+  /* x/y in Figma px; x = 20 → exactly 20px page margin (see --k in style.css) */
+  left: calc(var(--margin) + (var(--x) - 20) * var(--k));
+  top: calc(var(--y) * var(--k));
+  margin: 0;
+}
+
+.case-media,
+.case-title,
+.case-text,
+.case-facts {
+  width: calc(var(--w) * var(--k));
+}
+
+/* ── Header ── */
+.case-header {
+  position: absolute;
+  top: var(--margin);
+  left: var(--margin);
+  right: var(--margin);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.case-logo {
+  --logo-size: calc(50 * var(--k)); /* Figma: 50px (Dec 2026, was 35) */
+  display: block;
+  padding-top: calc(4 * var(--k));
+  line-height: 0;
+}
+
+.case-logo .logo-mark {
+  width: calc(1.542 * var(--logo-size));
+  height: calc(0.715 * var(--logo-size));
+  fill: currentColor;
+}
+
+.case-nav {
+  display: flex;
+  gap: calc(40 * var(--k));
+  font-size: calc(29 * var(--k));
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* ── Images / video ── */
+.case-media {
+  height: calc(var(--h) * var(--k));
+  overflow: hidden;
+  border-radius: calc(var(--r, 10) * var(--k)); /* --r: corner radius in Figma px */
+  background: var(--color-placeholder); /* shows grey until the file is there */
+}
+
+.case-slides {
+  width: 100%;
+  height: 100%;
+}
+
+.case-slides img[hidden] {
+  display: none;
+}
+
+/* Inline SVG chart: no grey placeholder, scales with the page */
+.case-media--chart {
+  background: none;
+}
+
+.case-media--chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.case-media img,
+.case-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Title ── */
+.case-title {
+  height: calc(var(--h) * var(--k));
+  display: flex;
+  align-items: center;
+  font-size: calc(97 * var(--k));
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ── Text blocks ── */
+.case-text {
+  font-size: calc(30 * var(--k));
+  line-height: normal;
+}
+
+.case-text h2 {
+  margin: 0 0 1lh; /* heading, one empty line, text (as in Figma) */
+  font-size: inherit;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.case-text p {
+  margin: 0;
+  font-weight: 400;
+}
+
+.case-text--loose p {
+  line-height: calc(36 * var(--k));
+}
+
+/* ── Facts (project type, team …) ── */
+.case-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(20 * var(--k));
+  row-gap: calc(39 * var(--k));
+  font-size: calc(24 * var(--k));
+  line-height: normal;
+}
+
+.case-facts dt {
+  margin-bottom: 1lh;
+  font-weight: 500;
+}
+
+.case-facts dd {
+  margin: 0;
+  font-weight: 300;
+}
+
+/* ── Links ── */
+.case-link {
+  color: var(--color-orange);
+  font-size: calc(30 * var(--k));
+  font-weight: 700;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* "[ Next Project ] >" sits flush with the right 20px margin */
+.case-link--right {
+  left: auto;
+  right: var(--margin);
+}
+
+.case-link:hover {
+  text-decoration: underline;
+}
+
+/* Footer links (CV, Instagram, Email) turn orange on hover */
+.case-footer a {
+  transition: color 300ms ease;
+}
+
+.case-footer a:hover,
+.case-footer a:focus-visible {
+  color: var(--color-orange);
+}
+
+/* ── Footer ── */
+.case-footer {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  top: calc(var(--y) * var(--k));
+  display: flex;
+  justify-content: space-between;
+  font-size: calc(24 * var(--k));
+  font-weight: 300;
+  line-height: calc(36 * var(--k));
+}
+
+.case-footer p {
+  margin: 0;
+}
+
+.case-footer nav {
+  display: flex;
+  gap: calc(50 * var(--k));
+}
+
+/* ── Phones: stack everything ── */
+@media (max-width: 800px) {
+  .case {
+    height: auto;
+    padding: 20px var(--margin) 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .case-header,
+  .case-media,
+  .case-title,
+  .case-text,
+  .case-facts,
+  .case-link,
+  .case-footer {
+    position: static;
+    width: auto;
+  }
+
+  .case-header {
+    margin-bottom: 8px;
+  }
+
+  .case-logo {
+    --logo-size: 34px;
+  }
+
+  .case-nav {
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  .case-media {
+    height: auto;
+    aspect-ratio: calc(var(--w) / var(--h));
+    border-radius: 6px;
+  }
+
+  .case-title {
+    height: auto;
+    font-size: 34px;
+    white-space: normal;
+  }
+
+  .case-text {
+    font-size: 17px;
+  }
+
+  .case-text--loose p {
+    line-height: 1.35;
+  }
+
+  .case-facts {
+    font-size: 15px;
+    row-gap: 20px;
+  }
+
+  .case-link {
+    font-size: 18px;
+  }
+
+  .case-footer {
+    flex-direction: column;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .case-footer nav {
+    gap: 20px;
+  }
+}
+
+/* ── "See more projects" (Figma 601:325) – replaces Previous / Next links ── */
+.case-more {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  top: calc(var(--y) * var(--k));
+}
+
+.case-more h2 {
+  margin: 0 0 calc(45 * var(--k));
+  font-size: calc(97 * var(--k));
+  font-weight: 400;
+  line-height: calc(136 * var(--k));
+}
+
+.case-more-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: calc(20 * var(--k));
+}
+
+.case-more-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.case-more-img {
+  display: block;
+  aspect-ratio: 930 / 587;
+  border-radius: calc(10 * var(--k));
+  overflow: hidden;
+  background: #e6e6e6;
+}
+
+.case-more-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Hover: title + category turn orange, photo zooms in slightly
+   (the rounded frame stays the same size) */
+.case-more-label {
+  transition: color 300ms ease;
+}
+
+.case-more-card:hover .case-more-label,
+.case-more-card:focus-visible .case-more-label {
+  color: var(--color-orange);
+}
+
+.case-more-card:hover .case-more-img img,
+.case-more-card:focus-visible .case-more-img img {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-more-img img {
+    transition: none;
+  }
+}
+
+.case-more-label {
+  display: flex;
+  flex-direction: column;
+  gap: calc(46 * var(--k) - 1lh); /* title, short gap, [category] as in Figma */
+  margin-top: calc(21 * var(--k));
+  font-size: calc(30 * var(--k));
+  line-height: normal;
+}
+
+.case-more-label strong {
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .case-more {
+    position: static;
+  }
+
+  .case-more h2 {
+    margin-bottom: 16px;
+    font-size: 34px;
+    line-height: 1.2;
+  }
+
+  .case-more-grid {
+    grid-template-columns: 1fr;
+    row-gap: 24px;
+  }
+
+  .case-more-img {
+    border-radius: 6px;
+  }
+
+  .case-more-label {
+    gap: 4px;
+    margin-top: 10px;
+    font-size: 17px;
+  }
+}
+
+/* ── Archive (Figma 332:316) ── */
+.archive-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.archive-row {
+  position: absolute;
+  left: var(--margin);
+  /* rows are 136 high every 156 (Figma); the hover area also covers the
+     20px gap, so the image doesn't flicker between two rows */
+  top: calc((var(--y) - 10) * var(--k));
+  height: calc(156 * var(--k));
+  display: flex;
+  align-items: center;
+  gap: calc(40 * var(--k)); /* number box 233 + 40 → name at Figma x 293 */
+  width: calc(867 * var(--k)); /* whole row is the hover area: up to 20px before the image box */
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.archive-num {
+  width: calc(233 * var(--k));
+  font-size: calc(97 * var(--k));
+  font-weight: 400;
+  line-height: calc(136 * var(--k));
+}
+
+.archive-name {
+  display: flex;
+  flex-direction: column;
+  font-size: calc(30 * var(--k));
+  line-height: calc(44 * var(--k));
+}
+
+.archive-name strong {
+  font-weight: 700;
+}
+
+.archive-name span {
+  font-weight: 300;
+}
+
+/* Projects with a case study: orange on hover (like "See more projects") */
+a.archive-row {
+  transition: color 300ms ease;
+}
+
+a.archive-row:hover,
+a.archive-row:focus-visible {
+  color: var(--color-orange);
+}
+
+.archive-photo {
+  background: var(--color-placeholder); /* until the photo is exported */
+}
+
+@media (max-width: 800px) {
+  .archive-row {
+    position: static;
+    width: auto;
+    height: auto;
+    gap: 16px;
+  }
+
+  .archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .archive-num {
+    width: 3.4em;
+    font-size: 34px;
+    line-height: 1.2;
+  }
+
+  .archive-name {
+    font-size: 16px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+}
+
+/* Archive image box: shows the whole image or video of the hovered project.
+   The box runs from Figma y 510 down to 80px above the footer; inside it the
+   image is sticky and follows while scrolling. Width 993 (Figma), height
+   follows the image, but never taller than the screen (portrait images are
+   scaled down to fit, right-aligned). */
+.case-media.archive-photo {
+  height: calc(1706 * var(--k)); /* Figma y 510 → 80px above the footer (y 2296, after removing [ 11 ]) */
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+
+.archive-sticky {
+  position: sticky;
+  top: var(--margin);
+}
+
+.archive-photo img,
+.archive-photo video {
+  display: none;
+  width: auto; /* own format, never wider than the box (Figma 993) */
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 2 * var(--margin));
+  max-height: calc(100dvh - 2 * var(--margin));
+  margin-left: auto; /* right-aligned */
+  border-radius: calc(10 * var(--k));
+}
+
+.archive-photo img.is-active,
+.archive-photo video.is-active {
+  display: block;
+  animation: archive-fade 200ms ease;
+}
+
+/* portrait images a bit smaller: at most 75% of the screen height */
+.archive-photo.is-portrait img,
+.archive-photo.is-portrait video {
+  max-height: 75vh;
+  max-height: 75dvh;
+}
+
+/* not exported yet: grey box in the Figma format */
+.archive-photo.is-empty .archive-sticky {
+  aspect-ratio: 993 / 962;
+  max-height: calc(100dvh - 2 * var(--margin));
+  background: var(--color-placeholder);
+}
+
+.archive-photo.is-empty img,
+.archive-photo.is-empty video {
+  display: none;
+}
+
+@keyframes archive-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 800px) {
+  .case-media.archive-photo {
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  .archive-sticky {
+    position: static;
+  }
+}
+
+/* overflow: hidden would stop the sticky image; clip cuts the same way
+   without creating a scroll box */
+.case.archive {
+  overflow: clip;
+}
+
+/* Archive case studies: titles with Figma line height 90 (can wrap) */
+.case-title--multi {
+  display: block;
+  white-space: normal;
+  line-height: calc(90 * var(--k));
+}
+
+@media (max-width: 800px) {
+  .case-title--multi {
+    line-height: 1;
+  }
+}
+
+/* Archive case studies (one Figma screen, 1920 × 1080): always fit the
+   window, no scrolling. Scaled by width or height, whichever is tighter;
+   the image/video stays at its Figma distance to the right edge. */
+.case.case--short {
+  --k: min(calc((var(--vw, 100vw) - 2 * var(--margin)) / 1880), calc(100vh / 1151)); /* 1080 frame + footer */
+  --k: min(calc((var(--vw, 100vw) - 2 * var(--margin)) / 1880), calc(100dvh / 1151));
+  height: 100vh;
+  height: 100dvh;
+}
+
+.case--short .case-media {
+  left: auto;
+  right: calc(var(--margin) + (1900 - var(--x) - var(--w)) * var(--k));
+}
+
+@media (max-width: 800px) {
+  .case.case--short {
+    height: auto;
+  }
+}
+
+/* Archive case studies: "<" back to the archive (Figma 726:2985, x 20 / y 1001) */
+.case-back {
+  position: absolute;
+  left: var(--margin);
+  top: calc(1001 * var(--k));
+  height: calc(42 * var(--k));
+  font-size: calc(64 * var(--k));
+  font-weight: 400;
+  line-height: calc(42 * var(--k));
+  color: var(--color-ink);
+  text-decoration: none;
+  transition: color 300ms ease;
+}
+
+.case-back:hover,
+.case-back:focus-visible {
+  color: var(--color-orange);
+}
+
+@media (max-width: 800px) {
+  .case-back {
+    position: static;
+    height: auto;
+    font-size: 40px;
+    line-height: 1;
+  }
+}
+
+/* ── Impressum: normal text page (flows, no fixed Figma height) ── */
+.case.legal {
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(119 * var(--k)) var(--margin) 25px;
+  display: flex;
+  flex-direction: column;
+}
+
+.legal-title {
+  margin: 0 0 calc(80 * var(--k));
+  font-size: calc(97 * var(--k));
+  font-weight: 400;
+  line-height: calc(136 * var(--k));
+}
+
+.legal-block {
+  width: calc(930 * var(--k));
+  margin-bottom: calc(60 * var(--k));
+  font-size: calc(30 * var(--k));
+  line-height: normal;
+}
+
+.legal-block h2 {
+  margin: 0 0 calc(12 * var(--k));
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.legal-block p {
+  margin: 0;
+  font-weight: 400;
+}
+
+.legal-block a {
+  color: inherit;
+  transition: color 300ms ease;
+}
+
+.legal-block a:hover,
+.legal-block a:focus-visible {
+  color: var(--color-orange);
+}
+
+.case-footer.legal-footer {
+  position: static;
+  margin-top: auto;
+  padding-top: calc(80 * var(--k));
+}
+
+@media (max-width: 800px) {
+  .case.legal {
+    padding-top: 20px;
+  }
+
+  .legal-title {
+    font-size: 34px;
+    line-height: 1.2;
+    margin-bottom: 24px;
+  }
+
+  .legal-block {
+    width: auto;
+    margin-bottom: 24px;
+    font-size: 17px;
+  }
+}
+
+.legal-title--second {
+  margin-top: calc(80 * var(--k));
+}
+
+.legal-date {
+  font-weight: 300;
+}
